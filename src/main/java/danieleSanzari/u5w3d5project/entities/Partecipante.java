@@ -1,5 +1,6 @@
 package danieleSanzari.u5w3d5project.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import danieleSanzari.u5w3d5project.enums.Ruolo;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -9,6 +10,7 @@ import lombok.Setter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -30,6 +32,9 @@ public class Partecipante implements UserDetails {
 
     @Enumerated(EnumType.STRING)
     private Ruolo ruolo;
+    @OneToMany(mappedBy = "organizzatore")
+    @JsonIgnore
+    private List<Evento> eventiOrganizzati = new ArrayList<>();
 
     public Partecipante(String nome, String cognome, String email, String password, Ruolo ruolo) {
         this.nome = nome;

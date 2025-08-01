@@ -8,8 +8,8 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -24,21 +24,22 @@ public class PartecipanteController {
 
 
     @GetMapping("/me")
-    public NewPartecipanteResponseDTO getOwnProfile(@AuthenticationPrincipal Partecipante currentUser) {
+    @ResponseStatus(HttpStatus.OK)
+    public NewPartecipanteResponseDTO getOwnProfile(@Validated Partecipante currentUser) {
         return new NewPartecipanteResponseDTO(currentUser.getUuid());
     }
 
 
     @DeleteMapping("/me")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteOwnProfile(@AuthenticationPrincipal Partecipante currentUser) {
+    public void deleteOwnProfile(@Validated Partecipante currentUser) {
         partecipanteService.findByIdAndDelete(currentUser.getUuid());
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('ORGANIZZATORE')")
-    public NewPartecipanteResponseDTO save(@RequestBody @Valid NewPartecipanteDTO payload, BindingResult validationResult) {
+    public NewPartecipanteResponseDTO save(@RequestBody @Validated NewPartecipanteDTO payload, BindingResult validationResult) {
         if (validationResult.hasErrors()) {
             String errors = validationResult.getAllErrors().stream()
                     .map(e -> e.getDefaultMessage())
@@ -50,12 +51,14 @@ public class PartecipanteController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('ORGANIZZATORE')")
+    @ResponseStatus(HttpStatus.OK)
     public NewPartecipanteResponseDTO getById(@PathVariable UUID id) {
         return new NewPartecipanteResponseDTO(partecipanteService.findByUuid(id).getUuid());
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('ORGANIZZATORE')")
+    @ResponseStatus(HttpStatus.OK)
     public NewPartecipanteResponseDTO getByIdAndUpdate(@PathVariable UUID id,
                                                        @RequestBody @Valid NewPartecipanteDTO payload) {
         return new NewPartecipanteResponseDTO(partecipanteService.findByIdAndUpdate(id, payload).getUuid());
