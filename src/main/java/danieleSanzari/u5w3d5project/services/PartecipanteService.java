@@ -20,6 +20,8 @@ import java.util.UUID;
 public class PartecipanteService {
     @Autowired
     private PartecipanteRepo partecipanteRepo;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Autowired
     private PasswordEncoder bcrypt;
@@ -37,6 +39,25 @@ public class PartecipanteService {
                 Ruolo.NON_ORGANIZZATORE // default
         );
         return partecipanteRepo.save(partecipante);
+    }
+
+    public Partecipante register(NewPartecipanteDTO dto) {
+        if (partecipanteRepo.existsByEmail(dto.email())) {
+            throw new BadRequestException("Email già registrata");
+        }
+
+        Partecipante p = new Partecipante();
+        p.setEmail(dto.email());
+        p.setNome(dto.nome());
+        p.setCognome(dto.cognome());
+
+
+        String hashedPassword = passwordEncoder.encode(dto.password());
+        p.setPassword(hashedPassword);
+
+        p.setRuolo(Ruolo.NON_ORGANIZZATORE);
+
+        return partecipanteRepo.save(p);
     }
 
     public Page<Partecipante> findAll(int page, int size, String sortBy) {
