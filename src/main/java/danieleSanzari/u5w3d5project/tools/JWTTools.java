@@ -15,6 +15,11 @@ public class JWTTools {
     @Value("${jwt.secret}")
     private String secret;
 
+   /* @PostConstruct
+    public void init() {
+        System.out.println("Valore jwt.secret = " + secret);
+    }*/
+
     public String creazioneToken(Partecipante partecipante) {
         return Jwts.builder()
                 .issuedAt(new Date(System.currentTimeMillis()))
